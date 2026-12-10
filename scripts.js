@@ -41,18 +41,23 @@
   // Only below-the-fold elements are hidden for reveal; the hero is always in HTML.
   // With reduced motion the same reveal runs as a plain fade (see the CSS), never a movement.
   if ('IntersectionObserver' in window) {
+    // The observer's first report gives each position without forcing a synchronous layout:
+    // what starts in view is left alone, what starts below the fold waits for its reveal.
+    const seen = new WeakSet();
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(({target, isIntersecting}) => {
+      entries.forEach(({target, isIntersecting, boundingClientRect}) => {
+        if (!seen.has(target)) {
+          seen.add(target);
+          if (boundingClientRect.top < innerHeight) { observer.unobserve(target); return; }
+          target.dataset.reveal = 'waiting';
+          return;
+        }
         if (!isIntersecting) return;
         target.dataset.reveal = 'shown';
         observer.unobserve(target);
       });
     }, {rootMargin:'0px 0px -30px 0px', threshold:0.08});
-    $$('.reveal').forEach((element) => {
-      if (element.getBoundingClientRect().top < innerHeight) return;
-      element.dataset.reveal = 'waiting';
-      observer.observe(element);
-    });
+    $$('.reveal').forEach((element) => observer.observe(element));
   }
 
   // Hero figures count up once. The HTML keeps the final values for crawlers and no-JS.
@@ -254,7 +259,9 @@
   let engagedSeconds = 0;
   let hasSeenOffer = false;
   let hasSeenExamples = false;
-  let lastScroll = window.scrollY;
+  // Read after the first frame: reading scrollY during start-up forced a full layout.
+  let lastScroll = 0;
+  requestAnimationFrame(() => { lastScroll = window.scrollY; });
   let upwardDistance = 0;
   let returnFocus = null;
   let backgroundStates = [];
@@ -321,7 +328,8 @@
   }
   window.addEventListener("scroll", onScroll, {passive: true});
   window.addEventListener("resize", updateExposure, {passive: true});
-  updateExposure();
+  // First check after the first frame, so start-up never forces a layout of the whole page.
+  requestAnimationFrame(() => requestAnimationFrame(updateExposure));
 
   // Desktop exit intent requires prior engagement and product/price exposure.
   document.addEventListener("mouseout", (event) => {
@@ -437,3 +445,124 @@ document.addEventListener("click", (event) => {
     window.fbq("trackCustom", "CRIA_CheckoutClick", { position: link.dataset.ctaPosition });
   }
 });
+
+/* 500.9 — cinema layer: playhead, hero monitor, hover previews, word reveals. */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const fineHover = matchMedia('(hover: hover) and (pointer: fine)');
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+
+  // Reading progress as an amber playhead across the top of the page.
+  const head = document.querySelector('.playhead i');
+  if (head) {
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      head.style.transform = `scaleX(${max > 0 ? Math.min(scrollY / max, 1) : 0})`;
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, {passive: true});
+    requestAnimationFrame(paint);
+  }
+
+  // Section titles rise word by word. Text stays in the DOM in order for readers and crawlers.
+  if (!reduced.matches && 'IntersectionObserver' in window) {
+    // Each title is split shortly before it scrolls in, so the page never re-lays out all of them at once.
+    const split = (title) => {
+      let index = 0;
+      const walk = (node) => {
+        Array.from(node.childNodes).forEach((child) => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            const parts = child.textContent.split(/(\s+)/);
+            const fragment = document.createDocumentFragment();
+            parts.forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { fragment.append(part); return; }
+              const mask = document.createElement('span');
+              mask.className = 'word';
+              const inner = document.createElement('span');
+              inner.textContent = part;
+              inner.style.setProperty('--w', index++);
+              mask.append(inner);
+              fragment.append(mask);
+            });
+            child.replaceWith(fragment);
+          } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
+            walk(child);
+          }
+        });
+      };
+      walk(title);
+      title.classList.add('is-split');
+      const host = title.closest('.reveal');
+      if (host) host.classList.add('has-split');
+    };
+    const ahead = new IntersectionObserver((entries) => {
+      entries.forEach(({target, isIntersecting, boundingClientRect}) => {
+        if (!isIntersecting) return;
+        ahead.unobserve(target);
+        // Titles already on screen at load keep their plain text.
+        if (boundingClientRect.top < innerHeight) return;
+        split(target);
+      });
+    }, {rootMargin: '0px 0px 320px 0px'});
+    document.querySelectorAll('main .reveal h2, main h2.reveal').forEach((title) => ahead.observe(title));
+  }
+
+  // Hero monitor: a muted loop of a real example with a running timecode, started after the first paint.
+  const monitor = document.querySelector('.monitor');
+  const loop = monitor && monitor.querySelector('.monitor-loop');
+  if (loop && !reduced.matches && !saveData) {
+    const tc = monitor.querySelector('.monitor-tc');
+    const bar = monitor.querySelector('.monitor-bar i');
+    const pad = (value) => String(value).padStart(2, '0');
+    let frame = 0;
+    const tick = () => {
+      const t = loop.currentTime || 0;
+      tc.textContent = `00:00:${pad(Math.floor(t))}:${pad(Math.floor((t % 1) * 24))}`;
+      if (loop.duration) bar.style.transform = `scaleX(${t / loop.duration})`;
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (!loop.src) loop.src = loop.dataset.src;
+      loop.play().then(() => { monitor.classList.add('is-playing'); cancelAnimationFrame(frame); tick(); }).catch(() => {});
+    };
+    const stop = () => { loop.pause(); cancelAnimationFrame(frame); };
+    const arm = () => {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), {threshold: 0.25}).observe(monitor);
+      } else start();
+    };
+    // Wait for an idle moment well after the first paint so the video pipeline never competes with it.
+    const later = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(arm, {timeout: 3000}) : arm()), 2500);
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, {once: true});
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  }
+
+  // Example cards play a silent preview while the pointer rests on them.
+  if (!saveData) {
+    document.querySelectorAll('.video-card .video-open').forEach((link) => {
+      let preview = null;
+      let timer = 0;
+      link.addEventListener('pointerenter', () => {
+        if (!fineHover.matches || reduced.matches) return;
+        timer = setTimeout(() => {
+          preview = document.createElement('video');
+          Object.assign(preview, {muted: true, loop: true, playsInline: true, src: link.dataset.video});
+          preview.className = 'card-preview';
+          preview.setAttribute('aria-hidden', 'true');
+          preview.addEventListener('playing', () => preview && preview.classList.add('is-on'), {once: true});
+          link.append(preview);
+          preview.play().catch(() => {});
+        }, 120);
+      });
+      link.addEventListener('pointerleave', () => {
+        clearTimeout(timer);
+        if (!preview) return;
+        preview.pause();
+        preview.remove();
+        preview = null;
+      });
+    });
+  }
+})();
