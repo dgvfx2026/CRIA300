@@ -206,7 +206,10 @@
         fbq.loaded = true;
         fbq.version = "2.0";
         fbq.queue = [];
-        const schedule = () => ("requestIdleCallback" in window ? requestIdleCallback(loadLibrary, {timeout: 2500}) : setTimeout(loadLibrary, 1200));
+        // "load" can fire before the first paint, so wait for two frames (a frame was painted),
+        // then give the LCP time to settle before the Meta library competes for the main thread.
+        const whenIdle = () => ("requestIdleCallback" in window ? requestIdleCallback(loadLibrary, {timeout: 2500}) : loadLibrary());
+        const schedule = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(whenIdle, 1500)));
         if (document.readyState === "complete") schedule();
         else window.addEventListener("load", schedule, {once: true});
         ["pointerdown", "keydown", "scroll", "touchstart"].forEach((type) => window.addEventListener(type, loadLibrary, {once: true, passive: true}));
