@@ -39,7 +39,8 @@
   matchMedia('(min-width: 651px)').addEventListener('change', (event) => { if (event.matches) closeMenu(); });
 
   // Only below-the-fold elements are hidden for reveal; the hero is always in HTML.
-  if ('IntersectionObserver' in window && !reduced.matches) {
+  // With reduced motion the same reveal runs as a plain fade (see the CSS), never a movement.
+  if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({target, isIntersecting}) => {
         if (!isIntersecting) return;
@@ -51,11 +52,6 @@
       if (element.getBoundingClientRect().top < innerHeight) return;
       element.dataset.reveal = 'waiting';
       observer.observe(element);
-    });
-    reduced.addEventListener('change', (event) => {
-      if (!event.matches) return;
-      observer.disconnect();
-      $$('.reveal').forEach((element) => { delete element.dataset.reveal; });
     });
   }
 
