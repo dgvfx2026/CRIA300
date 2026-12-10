@@ -140,7 +140,7 @@ strong{font-weight:600;color:var(--text)}
 .monitor-tc{color:var(--accent);font-variant-numeric:tabular-nums}
 .monitor-bar{flex:1;height:1px;background:rgba(255,255,255,.25)}
 .monitor-bar i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
-.monitor-label{position:absolute;right:24px;bottom:22px;z-index:3;display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#fff}
+.monitor-label{position:absolute;right:24px;top:56px;z-index:3;display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#fff}
 .monitor-label .icon{width:30px;height:30px;padding:8px;border-radius:50%;background:var(--accent);color:var(--accent-ink);fill:currentColor;stroke-width:1}
 @media(hover:hover){.monitor .crop-marks i{transition:transform .5s var(--ease)}.monitor:hover .crop-marks i:nth-child(1){transform:translate(6px,6px)}.monitor:hover .crop-marks i:nth-child(2){transform:translate(-6px,6px)}.monitor:hover .crop-marks i:nth-child(3){transform:translate(6px,-6px)}.monitor:hover .crop-marks i:nth-child(4){transform:translate(-6px,-6px)}}
 
