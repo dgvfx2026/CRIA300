@@ -59,6 +59,34 @@
     });
   }
 
+  // Hero figures count up once. The HTML keeps the final values for crawlers and no-JS.
+  const figures = $$('.hero-stats dt');
+  if (figures.length && !reduced.matches && 'IntersectionObserver' in window) {
+    const countUp = (dt) => {
+      const node = Array.from(dt.childNodes).find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+      const target = node ? parseInt(node.textContent, 10) : NaN;
+      if (!node || Number.isNaN(target)) return;
+      dt.style.minWidth = `${dt.getBoundingClientRect().width}px`; // no layout shift while digits change
+      const start = performance.now();
+      const duration = 1100 + Math.min(target, 500);
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        node.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      node.textContent = '0';
+      requestAnimationFrame(tick);
+    };
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({isIntersecting}) => {
+        if (!isIntersecting) return;
+        statsObserver.disconnect();
+        setTimeout(() => figures.forEach(countUp), 350);
+      });
+    }, {threshold: 0.6});
+    statsObserver.observe($('.hero-stats'));
+  }
+
   const cards = $$('.video-card');
   const filters = $$('.gallery-filters button');
   const more = $('#gallery-more');
@@ -152,8 +180,21 @@
 
 (() => {
     const productionHosts = ["cria.club", "www.cria.club", "cria300.vercel.app"];
-    if (productionHosts.includes(window.location.hostname.toLowerCase()) && !window.__criaPixelInitialized) {
-      window.__criaPixelInitialized = true;
+    if (!productionHosts.includes(window.location.hostname.toLowerCase()) || window.__criaPixelInitialized) return;
+    // The pixel queue is created now, so PageView and click events are never lost.
+    // Only the Meta library download waits for the page load (or a first interaction),
+    // keeping ~240 KB of third-party JavaScript out of the critical rendering path.
+    window.__criaPixelInitialized = true;
+    let libraryRequested = false;
+    const loadLibrary = () => {
+      if (libraryRequested) return;
+      libraryRequested = true;
+      const pixelScript = document.createElement("script");
+      pixelScript.async = true;
+      pixelScript.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(pixelScript);
+    };
+    {
       if (!window.fbq) {
         const fbq = function () {
           if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
@@ -165,10 +206,10 @@
         fbq.loaded = true;
         fbq.version = "2.0";
         fbq.queue = [];
-        const pixelScript = document.createElement("script");
-        pixelScript.async = true;
-        pixelScript.src = "https://connect.facebook.net/en_US/fbevents.js";
-        document.head.appendChild(pixelScript);
+        const schedule = () => ("requestIdleCallback" in window ? requestIdleCallback(loadLibrary, {timeout: 2500}) : setTimeout(loadLibrary, 1200));
+        if (document.readyState === "complete") schedule();
+        else window.addEventListener("load", schedule, {once: true});
+        ["pointerdown", "keydown", "scroll", "touchstart"].forEach((type) => window.addEventListener(type, loadLibrary, {once: true, passive: true}));
       }
       window.fbq("init", "1509642039730970");
       window.fbq("track", "PageView");
