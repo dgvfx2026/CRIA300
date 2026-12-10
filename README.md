@@ -94,3 +94,16 @@ Hierarquia do título com promessa principal em destaque e itálico curto; fotos
 - Checkout Kiwify, cupom/Supabase, prompts e vídeos não foram alterados.
 
 Dívida conhecida: `styles.css` acumula várias camadas que redefinem os mesmos seletores em cada breakpoint. Uma consolidação futura deve ser feita com comparação visual por largura.
+
+## Movimento — 500.6 (10/12/2026)
+
+Camada final de `styles.css` ("500.6 — sistema de movimento") e contador em `scripts.js`.
+
+- Hero em cascata (selo, título, descrição, CTAs); o texto só se desloca, sem opacidade, para não atrasar o LCP. A amostra do hero se revela por máscara.
+- Cards de exemplos e categorias: a imagem assenta dentro da moldura ao entrar; hovers mais contidos (sobem 6px, sem rotação).
+- Ícones de check e da garantia se desenham pelo traço (`pathLength="1"` no sprite).
+- 500 / 18 / 15s contam uma vez, com largura travada (sem CLS).
+- "O que vem em cada prompt": linhas entram em sequência, régua âmbar percorre o cabeçalho e os timecodes 0–4s → 4–10s → 10–15s acendem em ordem.
+- Cartão de preço: um reflexo âmbar atravessa uma vez.
+- Removidas as flutuações em loop (janela da biblioteca, nota flutuante, seta de rolagem).
+- Sem JS tudo fica visível; com "reduzir movimento" nada anima.

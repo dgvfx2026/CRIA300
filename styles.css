@@ -175,3 +175,85 @@ h1,h2,h3{text-wrap:balance}.hero-description,.section-intro p,.personalizer-copy
 /* Navegação com seis destinos: no tablet ficam os quatro mais buscados, sem quebra de linha. */
 @media(min-width:651px){.site-nav a,.header-cta{white-space:nowrap}}
 @media(min-width:651px) and (max-width:1150px){.site-nav a:nth-child(2),.site-nav a:nth-child(5){display:none}.site-nav a:nth-child(3){display:block}}
+
+/* ── 500.6 — sistema de movimento ────────────────────────────────────────────
+   Uma curva (--ease), entradas de 0,6–1,4s, nada em loop. Só transform, opacity
+   e stroke-dashoffset. Texto do hero sem opacidade (LCP). Com "reduzir
+   movimento" o bloco global de animation:none!important desliga tudo. */
+:root{--ease-out:cubic-bezier(.22,1,.36,1)}
+
+/* Calma: sem flutuação contínua; hovers sobem pouco e não giram. */
+.library-window,.featured-sample{animation:none}
+.scroll-cue span,.floating-note{animation:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .video-card:hover,.video-card:nth-child(even):hover{transform:translateY(-6px)}
+  .category-card:hover,.category-card:nth-child(even):hover{transform:translateY(-6px);box-shadow:0 26px 50px #0006}
+  .video-open:hover img,.category-card:hover img{transform:scale(1.04)}
+  .button:hover{transform:translateY(-2px)}
+}
+
+/* 1. Hero em cascata */
+.hero-copy .hero-enter{animation:hero-rise .9s var(--ease-out) both}
+.hero-copy>.eyebrow,.hero-copy .hero-actions,.hero-copy .hero-terms,.hero-copy .micro{animation-name:hero-in}
+.hero-copy>.eyebrow{animation-delay:0s}
+.hero-copy>h1{animation-delay:.06s}
+.hero h1 .hero-context{animation:hero-rise 1s .16s var(--ease-out) both}
+.hero-copy>.hero-description{animation-delay:.2s}
+.hero-copy>.hero-actions{animation-delay:.28s}
+.hero-copy>.hero-terms{animation-delay:.36s}
+.hero-copy>.micro{animation-delay:.42s}
+@keyframes hero-rise{from{transform:translateY(18px)}to{transform:translateY(0)}}
+.hero-stage.hero-enter{animation:stage-in 1.2s .12s var(--ease-out) both}
+@keyframes stage-in{from{transform:translateY(28px) scale(.97)}to{transform:none}}
+.featured-sample picture{position:relative}
+.featured-sample picture img{animation:img-settle 1.6s .1s var(--ease-out) backwards}
+.featured-sample picture:after{content:'';position:absolute;inset:0;background:#0d1320;transform-origin:50% 0;animation:wipe-up 1s .22s var(--ease-out) both;pointer-events:none}
+@keyframes wipe-up{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+@keyframes img-settle{from{transform:scale(1.1)}to{transform:scale(1)}}
+
+/* 2. Cards: imagem assenta dentro da moldura ao entrar */
+.video-card.reveal[data-reveal="shown"] img,.category-card.reveal[data-reveal="shown"] img{animation:img-settle 1.3s var(--ease-out) backwards;animation-delay:calc(var(--order,0)*65ms + 80ms)}
+.reveal[data-reveal="shown"] h2 em{display:inline-block;animation:em-in .9s .14s var(--ease-out) backwards}
+@keyframes em-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* 3. Ícones desenhados pelo traço */
+@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list,.payment-trust) .icon,.reveal[data-reveal="shown"].guarantee-note .icon,.reveal[data-reveal="shown"] .guarantee-note .icon{animation:draw .7s var(--ease-out) backwards}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list) li:nth-child(1) .icon{animation-delay:.25s}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list) li:nth-child(2) .icon{animation-delay:.33s}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list) li:nth-child(3) .icon{animation-delay:.41s}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list) li:nth-child(4) .icon{animation-delay:.49s}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list) li:nth-child(5) .icon{animation-delay:.57s}
+.reveal[data-reveal="shown"] :is(.included-list,.feature-list) li:nth-child(6) .icon{animation-delay:.65s}
+.reveal[data-reveal="shown"] .payment-trust .icon{animation-delay:.6s}
+.reveal[data-reveal="shown"] .guarantee-note .icon{animation-delay:.75s}
+
+/* 4. Números (o JavaScript conta; aqui só a tabulação, para não deslocar o layout) */
+.hero-stats dt{font-variant-numeric:tabular-nums}
+
+/* 5. O prompt se escreve: linhas em sequência, régua do tempo e marcações */
+.prompt-sheet .sheet-head{position:relative}
+.prompt-sheet .sheet-head:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);opacity:.55}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-head:after{animation:timeline 2.2s .35s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes timeline{from{transform:scaleX(0);opacity:.9}to{transform:scaleX(1);opacity:.35}}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div{animation:row-in .6s var(--ease-out) backwards}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(1){animation-delay:.3s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(2){animation-delay:.42s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(3){animation-delay:.54s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(4){animation-delay:.66s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(5){animation-delay:.78s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(6){animation-delay:.9s}
+.prompt-sheet.reveal[data-reveal="shown"] figcaption{animation:row-in .6s 1.05s var(--ease-out) backwards}
+@keyframes row-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.prompt-sheet.reveal[data-reveal="shown"] .timecode{animation:tc-light 1s var(--ease-out) backwards}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-sequence dd:nth-of-type(1) .timecode{animation-delay:1s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-sequence dd:nth-of-type(2) .timecode{animation-delay:1.45s}
+.prompt-sheet.reveal[data-reveal="shown"] .sheet-sequence dd:nth-of-type(3) .timecode{animation-delay:1.9s}
+@keyframes tc-light{0%{background:transparent;color:#ffb45b80;box-shadow:none}35%{background:#ffb45b33;color:#ffe2bd;box-shadow:0 0 0 4px #ffb45b14}100%{background:transparent;color:var(--accent);box-shadow:none}}
+
+/* 6. Um reflexo âmbar atravessa o cartão de preço uma vez */
+.offer-card:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffd7a61c 50%,transparent 60%);transform:translateX(-110%);z-index:3}
+.offer-card.reveal[data-reveal="shown"]:after{animation:sheen 1.5s .55s var(--ease-out) forwards}
+@keyframes sheen{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+
+@media(prefers-reduced-motion:reduce){.offer-card:after,.prompt-sheet .sheet-head:after,.featured-sample picture:after{display:none}}

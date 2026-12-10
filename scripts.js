@@ -59,6 +59,34 @@
     });
   }
 
+  // Hero figures count up once. The HTML keeps the final values for crawlers and no-JS.
+  const figures = $$('.hero-stats dt');
+  if (figures.length && !reduced.matches && 'IntersectionObserver' in window) {
+    const countUp = (dt) => {
+      const node = Array.from(dt.childNodes).find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+      const target = node ? parseInt(node.textContent, 10) : NaN;
+      if (!node || Number.isNaN(target)) return;
+      dt.style.minWidth = `${dt.getBoundingClientRect().width}px`; // no layout shift while digits change
+      const start = performance.now();
+      const duration = 1100 + Math.min(target, 500);
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        node.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      node.textContent = '0';
+      requestAnimationFrame(tick);
+    };
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({isIntersecting}) => {
+        if (!isIntersecting) return;
+        statsObserver.disconnect();
+        setTimeout(() => figures.forEach(countUp), 350);
+      });
+    }, {threshold: 0.6});
+    statsObserver.observe($('.hero-stats'));
+  }
+
   const cards = $$('.video-card');
   const filters = $$('.gallery-filters button');
   const more = $('#gallery-more');
