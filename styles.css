@@ -257,3 +257,31 @@ h1,h2,h3{text-wrap:balance}.hero-description,.section-intro p,.personalizer-copy
 @keyframes sheen{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 
 @media(prefers-reduced-motion:reduce){.offer-card:after,.prompt-sheet .sheet-head:after,.featured-sample picture:after{display:none}}
+
+/* ── 500.8 — movimento reduzido: só esmaecimento ─────────────────────────────
+   Quem desliga as animações no sistema não vê nada se deslocar, girar, escalar
+   ou se desenhar: os elementos apenas aparecem suavemente. O texto principal
+   do hero não esmaece (LCP). Vence o animation:none!important global por
+   especificidade. */
+@keyframes fade-only{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .reveal[data-reveal="waiting"]{opacity:0;transform:none}
+  .reveal[data-reveal="shown"]{animation:fade-only .7s ease-out both!important;animation-delay:calc(var(--order,0)*60ms)!important}
+  .hero-copy>.eyebrow.hero-enter,.hero-copy>.hero-actions.hero-enter,.hero-copy>.hero-terms.hero-enter,.hero-copy>.micro.hero-enter,.hero-stage.hero-enter{animation:fade-only .8s ease-out both!important}
+  .hero-stage.hero-enter{animation-delay:.1s!important}
+  .hero-copy>.hero-actions.hero-enter{animation-delay:.15s!important}
+  .hero-copy>.hero-terms.hero-enter,.hero-copy>.micro.hero-enter{animation-delay:.25s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div,.prompt-sheet.reveal[data-reveal="shown"] figcaption{animation:fade-only .6s ease-out backwards!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(1){animation-delay:.25s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(2){animation-delay:.4s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(3){animation-delay:.55s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(4){animation-delay:.7s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(5){animation-delay:.85s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-body>div:nth-child(6){animation-delay:1s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] figcaption{animation-delay:1.15s!important}
+  /* Timecodes acendem em ordem: só cor, sem movimento */
+  .prompt-sheet.reveal[data-reveal="shown"] .timecode{animation:tc-light 1s ease-out backwards!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-sequence dd:nth-of-type(1) .timecode{animation-delay:.9s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-sequence dd:nth-of-type(2) .timecode{animation-delay:1.3s!important}
+  .prompt-sheet.reveal[data-reveal="shown"] .sheet-sequence dd:nth-of-type(3) .timecode{animation-delay:1.7s!important}
+}
