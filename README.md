@@ -80,3 +80,17 @@ Checkout e sua configuração externa permanecem inalterados. O cadastro, descon
 ## Refinamento visual — 500.4
 
 Hierarquia do título com promessa principal em destaque e itálico curto; fotos de categoria com mais área visível e contagem no canto superior; vidro mais translúcido nos diálogos e na barra fixa, com superfície estável de leitura; borda e iluminação âmbar discretas no cartão da oferta. Conteúdo dos prompts, imagens aprovadas, checkout e captura preservados.
+
+## Auditoria SEO/CRO — 500.5 (10/12/2026)
+
+- Abertura reescrita com a palavra-chave principal no H1 ("500 prompts de vídeo para IA, com a cena já dirigida") e o diferencial concreto: câmera, luz, áudio e tempo de cada tomada. Título, descrição, Open Graph e Twitter alinhados.
+- Nova seção `#anatomia` com trecho literal do prompt cria-004 e os seis blocos fixos dos prompts. A seção de categorias passou a vir antes da oferta completa.
+- FAQ: novas perguntas sobre ferramentas (Seedance, Kling, Google Flow, as mesmas indicadas em versões anteriores do site) e inglês. JSON-LD gerado a partir das perguntas visíveis (FAQPage) e política de reembolso de 7 dias no Offer.
+- `amostras.html` agora é indexável, com canonical, descrição e Open Graph, e entrou no sitemap com `lastmod`. O rodapé liga para ela.
+- `vercel.json`: `cria300.vercel.app` redireciona (308) para `www.cria.club`, mantendo caminho e parâmetros.
+- Legibilidade: textos de apoio que chegavam a 6–10px ganharam pisos de 10–14px numa camada final de `styles.css`. Corrigidas palavras coladas em títulos quando o `<br>` some no celular. Menu do tablet mostra quatro destinos sem quebrar linha.
+- LCP: o texto do hero entra só com deslocamento, sem começar invisível. A fonte Manrope é pré-carregada.
+- Meta Pixel: fila `fbq`, `init` e `PageView` continuam imediatos; só o download de `fbevents.js` espera o `load` (ou a primeira interação). Eventos `CRIA_CheckoutClick` e `CRIA_CouponOpen` inalterados.
+- Checkout Kiwify, cupom/Supabase, prompts e vídeos não foram alterados.
+
+Dívida conhecida: `styles.css` acumula várias camadas que redefinem os mesmos seletores em cada breakpoint. Uma consolidação futura deve ser feita com comparação visual por largura.

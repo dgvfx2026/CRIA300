@@ -152,8 +152,21 @@
 
 (() => {
     const productionHosts = ["cria.club", "www.cria.club", "cria300.vercel.app"];
-    if (productionHosts.includes(window.location.hostname.toLowerCase()) && !window.__criaPixelInitialized) {
-      window.__criaPixelInitialized = true;
+    if (!productionHosts.includes(window.location.hostname.toLowerCase()) || window.__criaPixelInitialized) return;
+    // The pixel queue is created now, so PageView and click events are never lost.
+    // Only the Meta library download waits for the page load (or a first interaction),
+    // keeping ~240 KB of third-party JavaScript out of the critical rendering path.
+    window.__criaPixelInitialized = true;
+    let libraryRequested = false;
+    const loadLibrary = () => {
+      if (libraryRequested) return;
+      libraryRequested = true;
+      const pixelScript = document.createElement("script");
+      pixelScript.async = true;
+      pixelScript.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(pixelScript);
+    };
+    {
       if (!window.fbq) {
         const fbq = function () {
           if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
@@ -165,10 +178,10 @@
         fbq.loaded = true;
         fbq.version = "2.0";
         fbq.queue = [];
-        const pixelScript = document.createElement("script");
-        pixelScript.async = true;
-        pixelScript.src = "https://connect.facebook.net/en_US/fbevents.js";
-        document.head.appendChild(pixelScript);
+        const schedule = () => ("requestIdleCallback" in window ? requestIdleCallback(loadLibrary, {timeout: 2500}) : setTimeout(loadLibrary, 1200));
+        if (document.readyState === "complete") schedule();
+        else window.addEventListener("load", schedule, {once: true});
+        ["pointerdown", "keydown", "scroll", "touchstart"].forEach((type) => window.addEventListener(type, loadLibrary, {once: true, passive: true}));
       }
       window.fbq("init", "1509642039730970");
       window.fbq("track", "PageView");

@@ -102,3 +102,76 @@ h1,h2,h3{text-wrap:balance}.hero-description,.section-intro p,.personalizer-copy
 @media(max-width:900px){.hero h1 .hero-promise,.hero h1 .hero-context{margin-inline:auto}.hero h1 .hero-context{font-size:35px;max-width:540px}.category-index{max-width:calc(100% - 105px)}}
 @media(max-width:650px){.hero h1 .hero-context{font-size:27px;max-width:350px;line-height:1.22;margin-top:12px}.category-count{top:13px;right:12px;font-size:10px;padding:5px 8px}.category-index{display:none}.category-copy{bottom:20px}.category-copy p{-webkit-line-clamp:3}.category-action{margin-top:12px;padding-top:12px}.sample-shell,.media-shell,.coupon-modal{backdrop-filter:blur(23px) saturate(140%);-webkit-backdrop-filter:blur(23px) saturate(140%)}.sticky-cta{box-shadow:inset 115px 0 70px -25px #0b1425cc,inset 0 1px 0 #f6faff52,0 12px 60px #0008}}
 @media(max-width:360px){.hero h1 .hero-context{font-size:25px}}
+
+/* ── 500.5 — legibilidade, LCP e anatomia do prompt ──────────────────────────
+   Camada final de ajustes. Os textos de apoio estavam entre 6 e 10px em várias
+   larguras; aqui ficam pisos legíveis em todas as telas. Mantida no fim do
+   arquivo para vencer as camadas anteriores com a mesma especificidade. */
+.eyebrow,:is(.hero-copy,.personalizer-copy,.coupon-invite,.section-heading,.library-intro,.other-categories,.creator-copy,.offer-copy,.faq-heading,.final-section,.offer-summary,.sample-overview,.anatomy-copy,.samples-intro) .eyebrow{font-size:11px;letter-spacing:.14em;font-weight:700}
+.quiet-label,.section-intro .quiet-label{font-size:11px;letter-spacing:.1em}
+.pill,.offer-top .pill{font-size:10px;padding:6px 10px}
+.video-label{font-size:10px;letter-spacing:.06em}
+.site-nav a{font-size:13px}
+.header-cta{font-size:12px}
+.window-bar,.featured-sample .window-bar{font-size:10px}
+.sample-tags span,.featured-copy .sample-tags span{font-size:11px;padding:3px 8px}
+.hero-stats dd{font-size:12px}
+.category-count{font-size:11px}
+.category-index{font-size:10px}
+.gallery-filters button{font-size:12px}
+.footer-top p,.footer-top>div{font-size:13px}
+.footer-bottom p{font-size:12px}
+.stage-caption{font-size:12px}
+.hero-terms{font-size:13px}
+.hero-terms strong{font-size:16px}
+.hero-bottom>p{font-size:13px}
+.hero-bottom .scroll-cue{font-size:11px}
+.payment-trust{font-size:11px}
+.summary-price>span{font-size:12px}
+.sticky-cta strong span,.sticky-cta small{font-size:11px}
+.sticky-cta .button{font-size:12px}
+.workflow-compact p{font-size:13px}
+.other-categories p,.other-categories summary small{font-size:12px}
+.other-categories li{font-size:13px}
+.other-categories li span{font-size:12px}
+.text-link,.hero-actions .text-link,.creator-copy .text-link,.faq-heading .text-link,.samples-header .text-link{font-size:13px}
+.micro,.small-note,.hero .micro{font-size:12px}
+.feature-list h3{font-size:14px}
+.feature-list p{font-size:13px}
+.faq-item summary,.faq-answer p{font-size:14px}
+.library-footnote,.offer-delivery{font-size:12px}
+.included-list li{font-size:14px}
+.section-intro,.examples-section .section-intro{font-size:14px}
+.final-section p{font-size:12px}
+@media(max-width:650px){.gallery-filters button{font-size:11px}.site-nav a{font-size:15px}}
+
+/* O texto do hero é o LCP: entra só com deslocamento, sem começar invisível. */
+.hero-copy .hero-enter{animation-name:hero-rise}
+@keyframes hero-rise{from{transform:translateY(14px)}to{transform:translateY(0)}}
+
+/* Anatomia do prompt */
+.anatomy-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:center}
+.anatomy-copy .eyebrow{margin-bottom:20px}
+.anatomy-copy>p{margin-top:22px;max-width:440px;font-size:15px}
+.anatomy-list{counter-reset:step;display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin:32px 0 20px;padding:0;list-style:none}
+.anatomy-list li{counter-increment:step;display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
+.anatomy-list strong{font-size:14px;color:#e3e8f6;font-weight:700}
+.anatomy-list strong:before{content:counter(step,decimal-leading-zero);margin-right:10px;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--accent)}
+.anatomy-list span{font-size:13px;line-height:1.65;color:var(--muted)}
+.prompt-sheet{margin:0;border:1px solid var(--line);border-radius:20px;background:#0d1320;overflow:hidden;box-shadow:0 30px 80px #0005}
+.sheet-head{display:flex;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);font:500 11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#9fb0cc}
+.sheet-head span:last-child{color:#7f8fab}
+.sheet-body{margin:0;padding:8px 20px}
+.sheet-body>div{display:grid;grid-template-columns:112px 1fr;gap:6px 16px;padding:12px 0;border-bottom:1px solid #c2d6ff0d}
+.sheet-body>div:last-child{border-bottom:0}
+.sheet-body dt{font:600 11px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#94cfff}
+.sheet-body dd{grid-column:2;margin:0;font:400 13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd8ea}
+.sheet-sequence dd+dd{margin-top:6px}
+.timecode{display:inline-block;margin-right:8px;padding:0 7px;border:1px solid #ffb45b59;border-radius:6px;color:var(--accent);font-size:12px;line-height:1.7}
+.prompt-sheet figcaption{padding:14px 20px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:#94a2bd}
+@media(max-width:1150px){.anatomy-grid{gap:48px}}
+@media(max-width:900px){.anatomy-grid{grid-template-columns:1fr}.anatomy-copy>p{max-width:none}}
+@media(max-width:650px){.anatomy-list{grid-template-columns:1fr;gap:14px}.sheet-body>div{grid-template-columns:1fr}.sheet-body dd{grid-column:1}.sheet-head{flex-direction:column;gap:2px;padding:12px 16px}.sheet-body{padding:4px 16px}.sheet-body dd{font-size:12px}.prompt-sheet figcaption{padding:12px 16px}}
+/* Navegação com seis destinos: no tablet ficam os quatro mais buscados, sem quebra de linha. */
+@media(min-width:651px){.site-nav a,.header-cta{white-space:nowrap}}
+@media(min-width:651px) and (max-width:1150px){.site-nav a:nth-child(2),.site-nav a:nth-child(5){display:none}.site-nav a:nth-child(3){display:block}}
